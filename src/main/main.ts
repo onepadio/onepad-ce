@@ -309,7 +309,7 @@ app.on('web-contents-created', (e, contents) => {
     );
   }
 
-  // Forward Ctrl/Meta release from webviews so app switcher can commit selection
+  // Forward Ctrl/Meta release and Shift+Left/Right from webviews
   contents.on('before-input-event', (_event, input) => {
     if (
       input.type === 'keyUp' &&
@@ -319,6 +319,23 @@ app.on('web-contents-created', (e, contents) => {
     ) {
       mainWindow.webContents.send('fromMain', {
         action: 'ctrl-key-released',
+      });
+    }
+
+    if (
+      contents.getProcessId() !== mainWindowContentsProcessId &&
+      input.type === 'keyDown' &&
+      input.shift &&
+      !input.control &&
+      !input.meta &&
+      !input.alt &&
+      (input.key === 'ArrowLeft' || input.key === 'ArrowRight') &&
+      mainWindow &&
+      !mainWindow.isDestroyed()
+    ) {
+      mainWindow.webContents.send('fromMain', {
+        action: 'app-tab-step',
+        delta: input.key === 'ArrowLeft' ? -1 : 1,
       });
     }
   });

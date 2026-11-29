@@ -54,8 +54,8 @@ import AddLaunchIconModalWindow from "../../components/AddLaunchIconModalWindow/
 import EditLinkModalWindow from "../../components/EditLinkModalWindow/EditLinkModalWindow";
 import EditFavouritesGroupModal from "../../components/modal/favourites/EditFavouritesGroupModal/EditFavouritesGroupModal";
 
-import VerticalTabBar from "../../components/TabsVerticalBar/VerticalTabBar";
 import BrowserVerticalTabBar from "../../components/TabsVerticalBar/BrowserVerticalTabBar";
+import AppTabDotIndicator from "../../components/TabsVerticalBar/AppTabDotIndicator";
 import TilesBar from "../../components/TabsVerticalBar/TilesBar";
 import RenameDesktopModalWindow from "../../components/RenameDesktopModalWindow/RenameDesktopModalWindow";
 import WindowSideBar from "../../components/WindowSideBar/WindowSideBar";
@@ -589,10 +589,12 @@ function Home() {
       if(shouldHideSideBars(activeWindow)){
         return <></>;
       }
-      if(activeWindow.type === "browser"){
-        return (<BrowserVerticalTabBar />)
-      }
-      return (<VerticalTabBar />)
+      return (
+        <>
+          <BrowserVerticalTabBar />
+          <AppTabDotIndicator />
+        </>
+      );
     }
   }
 

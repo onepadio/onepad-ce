@@ -262,20 +262,24 @@ function TabWindow(this, props) {
       }else{
         container.classList.remove("remote");
       }
-      if (props.windowId === activeWindow.id) {
+      const isVisibleTab =
+        activeWindow.id !== "launchpad" &&
+        activeTabId !== "launchpad" &&
+        props.tabId === activeTabId;
+
+      if (isVisibleTab) {
         container.classList.remove("hidden-tab");
-        if(props.tabId !== activeTabId){
-          container.classList.add("d-none");
-          _webviewContainer.classList.add("d-none");
-          if(loadingBar){
-            loadingBar.classList.add("d-none");
-          }
-        }else{
-          container.classList.remove("d-none");
-          _webviewContainer.classList.remove("d-none");
-          if(loadingBar){
-            loadingBar.classList.remove("d-none");
-          }
+        container.classList.remove("d-none");
+        _webviewContainer.classList.remove("d-none");
+        if(loadingBar){
+          loadingBar.classList.remove("d-none");
+        }
+      } else if (props.windowId === activeWindow.id) {
+        container.classList.remove("hidden-tab");
+        container.classList.add("d-none");
+        _webviewContainer.classList.add("d-none");
+        if(loadingBar){
+          loadingBar.classList.add("d-none");
         }
       } else {
         //setTimeout(() => {

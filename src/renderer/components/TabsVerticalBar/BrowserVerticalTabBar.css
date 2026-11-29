@@ -2,6 +2,76 @@
   padding-bottom: 16px;
 }
 
+.browser-group-selector-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.browser-group-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 24px 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.browser-group-select:hover,
+.browser-group-select:focus {
+  border-color: rgba(255, 255, 255, 0.32);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.browser-group-select option {
+  background-color: #1f242d;
+  color: #f3f4f6;
+}
+
+.browser-group-new-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.browser-group-new-btn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.browser-group-rename-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(96, 165, 250, 0.7);
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #f3f4f6;
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+}
+
 .browser-tab-group {
   --tree-line: rgba(255, 255, 255, 0.28);
   --tree-indent: 22px;

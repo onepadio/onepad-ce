@@ -1,0 +1,97 @@
+.app-tab-dot-indicator {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  z-index: 995;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(12, 16, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.app-tab-dot-indicator.is-positioned {
+  bottom: auto;
+  transform: none;
+}
+
+.app-tab-dot-indicator.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.app-tab-dot-drag-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 994;
+  cursor: grabbing;
+  background: transparent;
+}
+
+.app-tab-dot-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.app-tab-dot-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.app-tab-dot-nav-btn:active {
+  transform: scale(0.92);
+}
+
+.app-tab-dots-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.app-tab-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, width 0.15s ease;
+}
+
+.app-tab-dot:hover {
+  background: rgba(255, 255, 255, 0.65);
+  transform: scale(1.2);
+}
+
+.app-tab-dot.active {
+  width: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  transform: none;
+}
+
+.app-tab-dot.active:hover {
+  background: #fff;
+}

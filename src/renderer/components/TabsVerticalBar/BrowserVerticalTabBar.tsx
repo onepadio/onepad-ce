@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import isElectron from "is-electron";
 import clsx from "clsx";
 import { Container, Row, Col, ListGroup, ListGroupItem } from "reactstrap";
 import {
@@ -8,6 +9,8 @@ import {
   ChevronRight,
   ChevronDown,
   Speedometer,
+  Pencil,
+  Check,
 } from "react-bootstrap-icons";
 
 import { sessionActions } from "../../store/session-slice";
@@ -42,6 +45,7 @@ function BrowserVerticalTabBar() {
   const activeTabs = useSelector((state: any) => state.session.activeTabs);
   const activeWindow = useSelector((state: any) => state.session.activeWindow);
   const activeTabId = useSelector((state: any) => state.session.activeTabId);
+  const activeBrowserWindowId = useSelector((state: any) => state.session.activeBrowserWindowId);
   const items = useSelector((state: any) => state.workspace.items);
   const isLocal = useSelector((state: any) => state.workspace.isLocal);
   const workspace = useSelector((state: any) => state.workspace.selectedWorkspace);
@@ -49,10 +53,21 @@ function BrowserVerticalTabBar() {
   const showSidebar = useSelector((state: any) => state.window.showSidebar);
   const newTabUrl = useSelector((state: any) => state.browser.newTabUrl);
 
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [hoveredTabId, setHoveredTabId] = useState<string | null>(null);
+  const [isRenamingGroup, setIsRenamingGroup] = useState(false);
+  const [renameDraft, setRenameDraft] = useState("");
+  const [groupNames, setGroupNames] = useState<Record<string, string>>(() => {
+    try {
+      const raw = localStorage.getItem("browser-group-names");
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+  const renameInputRef = useRef<HTMLInputElement | null>(null);
   const showSidebarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const SHOW_SIDEBAR_HOVER_DELAY_MS = 1000;
+  const SHOW_SIDEBAR_HOVER_DELAY_MS = 150;
 
   const groups = buildGroups(
     openWindows,
@@ -62,6 +77,24 @@ function BrowserVerticalTabBar() {
     workspace?.id
   );
   const homePage = newTabUrl || "https://www.google.com/";
+
+  useEffect(() => {
+    if (groups.length === 0) {
+      setSelectedGroupId(null);
+      return;
+    }
+    if (activeBrowserWindowId && groups.some((g) => g.windowId === activeBrowserWindowId)) {
+      setSelectedGroupId(activeBrowserWindowId);
+      return;
+    }
+    setSelectedGroupId((prev) => {
+      if (prev && groups.some((g) => g.windowId === prev)) return prev;
+      return groups[0].windowId;
+    });
+  }, [activeBrowserWindowId, groups.length, groups.map((g) => g.windowId).join(",")]);
+
+  const selectedGroup =
+    groups.find((g) => g.windowId === selectedGroupId) || groups[0] || null;
 
   function clearShowSidebarTimer() {
     if (showSidebarTimerRef.current) {
@@ -133,6 +166,29 @@ function BrowserVerticalTabBar() {
   }
 
   function handleSwitchTab(tab: any) {
+    if (activeWindow && activeWindow.type !== "browser") {
+      // Show the browser tab's webview without jumping to the browser window
+      const _activeTabs = Object.assign({}, activeTabs);
+      _activeTabs[tab.window] = tab.id;
+      dispatch(sessionActions.setActiveTabs({ data: _activeTabs }));
+      dispatch(sessionActions.setActiveBrowserWindowId({ data: tab.window }));
+
+      if (tab.location === "external") {
+        if (isElectron()) {
+          // @ts-expect-error
+          window.electronAPI.send("toMain", {
+            action: "switch-to-external-tab",
+            tabWindowId: tab.window,
+            tabId: tab.id,
+            type: tab.type,
+          });
+        }
+      } else {
+        dispatch(sessionActions.setActiveTab({ data: tab }));
+      }
+      return;
+    }
+
     switchBrowserTab(tab, dispatch, openWindows, activeTabs, activeWindow?.id);
   }
 
@@ -365,60 +421,172 @@ function BrowserVerticalTabBar() {
     );
   }
 
-  function renderGroup(group: TabGroup) {
-    const parentTab = openTabs[group.parentTabId!];
-    const collapsed = isGroupCollapsed(group.windowId, group.childTabIds.length);
-    const hasChildren = group.childTabIds.length > 0;
+  function renderFlatTabRow(tab: any) {
+    if (!tab) return null;
+
+    const isActive = tab.id === activeTabId;
+    const showClose = hoveredTabId === tab.id || isActive;
+    const title = truncateTabTitle(tab);
+    const icon = tabIcon(tab);
+    const timeMeta = formatRelativeTime(tab.lastAccessed);
 
     return (
-      <div
-        key={group.windowId}
-        className={clsx(
-          "browser-tab-group",
-          hasChildren && !collapsed && "browser-tab-group-expanded"
-        )}
+      <ListGroupItem
+        key={tab.id}
+        id={"tabItem" + tab.id}
+        className="browser-tab-list-item"
       >
-        {renderTabRow(parentTab, {
-          isParent: true,
-          windowId: group.windowId,
-          childCount: group.childTabIds.length,
-          collapsed,
-        })}
-        {!collapsed && (
-          <div className="browser-tab-children">
-            {group.childTabIds.map((tabId, index) =>
-              renderTabRow(openTabs[tabId], {
-                isParent: false,
-                windowId: group.windowId,
-                isFirstChild: index === 0,
-                isLastChild: false,
-              })
-            )}
-            <ListGroupItem
-              key={`new-tab-${group.windowId}`}
-              className={clsx(
-                "browser-tab-list-item",
-                "browser-tab-child-item",
-                "browser-tab-add-item",
-                "browser-tab-child-last",
-                !hasChildren && "browser-tab-child-first"
-              )}
-            >
-              <div className="browser-tree-branch" aria-hidden="true" />
-              <div
-                className="col-12 vertical-tab-item browser-group-child browser-tab-add-row"
-                onClick={(e) => handleNewTabInWindow(group.windowId, e)}
+        <div
+          className={clsx(
+            "col-12 vertical-tab-item",
+            isActive && "active"
+          )}
+          onMouseEnter={() => handleMouseOver(tab.id)}
+          onMouseLeave={handleMouseOut}
+        >
+          <Container fluid>
+            <Row>
+              <Col
+                xs={2}
+                className="align-self-center tab-item-col"
+                onClick={() => handleSwitchTab(tab)}
               >
-                <div className="d-flex align-items-center justify-content-start w-100 px-1">
-                  <PlusCircle size={14} color="white" className="mr-2" />
-                  <span className="tab-title">New Tab</span>
+                <div className="appicon d-flex justify-content-center">
+                  <img width={16} className="launch-icon" src={icon} alt="" />
                 </div>
-              </div>
-            </ListGroupItem>
+              </Col>
+
+              <Col
+                xs={8}
+                className="align-self-center tab-item-col"
+                onClick={() => handleSwitchTab(tab)}
+              >
+                <div className="d-flex flex-column w-100 justify-content-start tab-title-block">
+                  <div className="d-flex w-100 justify-content-start align-items-center">
+                    <span className="tab-title w-100" title={tab.state?.title || tab.state?.url}>
+                      {title}
+                    </span>
+                    {tab.sleeping && !showClose && (
+                      <Speedometer size={14} color="gray" className="ml-1" />
+                    )}
+                  </div>
+                  {timeMeta ? (
+                    <span className="tab-time-meta">{timeMeta}</span>
+                  ) : null}
+                </div>
+              </Col>
+
+              <Col xs={2} className="align-self-center tab-item-col">
+                <div
+                  className={clsx(
+                    "d-flex justify-content-end mr-2",
+                    !showClose && "d-none"
+                  )}
+                >
+                  <XCircleFill
+                    size={14}
+                    color="gray"
+                    onClick={(e) => handleCloseChildTab(tab, e)}
+                  />
+                </div>
+              </Col>
+            </Row>
+          </Container>
+        </div>
+      </ListGroupItem>
+    );
+  }
+
+  function renderGroup(group: TabGroup) {
+    const allTabIds = [
+      ...(group.parentTabId ? [group.parentTabId] : []),
+      ...group.childTabIds,
+    ];
+
+    return (
+      <div key={group.windowId} className="browser-tab-group">
+        {allTabIds.map((tabId) => renderFlatTabRow(openTabs[tabId]))}
+        <ListGroupItem
+          key={`new-tab-${group.windowId}`}
+          className="browser-tab-list-item browser-tab-add-item"
+        >
+          <div
+            className="col-12 vertical-tab-item browser-tab-add-row"
+            onClick={(e) => handleNewTabInWindow(group.windowId, e)}
+          >
+            <div className="d-flex align-items-center justify-content-start w-100 px-1">
+              <PlusCircle size={14} color="white" className="mr-2" />
+              <span className="tab-title">New Tab</span>
+            </div>
           </div>
-        )}
+        </ListGroupItem>
       </div>
     );
+  }
+
+  function getGroupBaseName(group: TabGroup, index: number) {
+    const custom =
+      openWindows?.[group.windowId]?.groupName ||
+      groupNames[group.windowId] ||
+      "";
+    if (custom.trim()) return custom.trim();
+    const parentTab = group.parentTabId ? openTabs[group.parentTabId] : null;
+    return parentTab ? truncateTabTitle(parentTab, 20) : `Group ${index + 1}`;
+  }
+
+  function getGroupLabel(group: TabGroup, index: number) {
+    const count = 1 + group.childTabIds.length;
+    return `${getGroupBaseName(group, index)} (${count})`;
+  }
+
+  function startRenamingGroup() {
+    if (!selectedGroup) return;
+    const idx = groups.findIndex((g) => g.windowId === selectedGroup.windowId);
+    setRenameDraft(getGroupBaseName(selectedGroup, idx >= 0 ? idx : 0));
+    setIsRenamingGroup(true);
+    setTimeout(() => {
+      renameInputRef.current?.focus();
+      renameInputRef.current?.select();
+    }, 0);
+  }
+
+  function commitRenameGroup() {
+    if (!selectedGroup) {
+      setIsRenamingGroup(false);
+      return;
+    }
+    const trimmed = renameDraft.trim();
+    const windowId = selectedGroup.windowId;
+
+    const nextNames = { ...groupNames };
+    if (trimmed) {
+      nextNames[windowId] = trimmed;
+    } else {
+      delete nextNames[windowId];
+    }
+    setGroupNames(nextNames);
+    try {
+      localStorage.setItem("browser-group-names", JSON.stringify(nextNames));
+    } catch {
+      // ignore storage errors
+    }
+
+    if (openWindows?.[windowId]) {
+      const nextWindows = {
+        ...openWindows,
+        [windowId]: {
+          ...openWindows[windowId],
+          groupName: trimmed || undefined,
+        },
+      };
+      dispatch(sessionActions.setOpenWindows({ data: nextWindows }));
+    }
+
+    setIsRenamingGroup(false);
+  }
+
+  function cancelRenameGroup() {
+    setIsRenamingGroup(false);
   }
 
   return (
@@ -430,6 +598,10 @@ function BrowserVerticalTabBar() {
           className="vertical-tab-bar-trigger-zone"
           onMouseEnter={scheduleShowSidebar}
           onMouseLeave={clearShowSidebarTimer}
+          onClick={() => {
+            clearShowSidebarTimer();
+            dispatch(windowActions.showSideBar({}));
+          }}
           title="Show tabs"
         >
           <div className="vertical-tab-bar-trigger-indicator" />
@@ -455,21 +627,105 @@ function BrowserVerticalTabBar() {
         onMouseLeave={(e) => closeTabSidebar(e)}
       >
         <div className="tabs-menu-container">
-          <div className="new-tab-button-fixed">
-            <ListGroupItem
-              key="new-tab-button"
-              className="cursor-pointer"
+          <div className="browser-group-selector-bar">
+            {groups.length > 0 ? (
+              isRenamingGroup ? (
+                <>
+                  <input
+                    ref={renameInputRef}
+                    type="text"
+                    className="browser-group-rename-input"
+                    value={renameDraft}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        commitRenameGroup();
+                      } else if (e.key === "Escape") {
+                        e.preventDefault();
+                        cancelRenameGroup();
+                      }
+                    }}
+                    onBlur={commitRenameGroup}
+                    placeholder="Group name"
+                    aria-label="Rename tab group"
+                  />
+                  <button
+                    type="button"
+                    className="browser-group-new-btn"
+                    title="Save group name"
+                    aria-label="Save group name"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={commitRenameGroup}
+                  >
+                    <Check size={16} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <select
+                    className="browser-group-select"
+                    aria-label="Select tab group"
+                    value={selectedGroup?.windowId || ""}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setSelectedGroupId(nextId);
+                      dispatch(sessionActions.setActiveBrowserWindowId({ data: nextId }));
+
+                      const currentTab = activeTabId ? openTabs?.[activeTabId] : null;
+                      const isBrowserTabActive =
+                        currentTab &&
+                        (currentTab.type === "browser" ||
+                          openWindows?.[currentTab.window]?.type === "browser");
+
+                      if (isBrowserTabActive) {
+                        const nextGroup = groups.find((g) => g.windowId === nextId);
+                        const rememberedId = activeTabs?.[nextId];
+                        const targetTabId =
+                          (rememberedId && openTabs?.[rememberedId] ? rememberedId : null) ||
+                          nextGroup?.parentTabId ||
+                          nextGroup?.childTabIds?.[0];
+                        const targetTab = targetTabId ? openTabs?.[targetTabId] : null;
+                        if (targetTab) {
+                          handleSwitchTab(targetTab);
+                        }
+                      }
+                    }}
+                  >
+                    {groups.map((group, idx) => (
+                      <option key={group.windowId} value={group.windowId}>
+                        {getGroupLabel(group, idx)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="browser-group-new-btn"
+                    title="Rename tab group"
+                    aria-label="Rename tab group"
+                    onClick={startRenamingGroup}
+                  >
+                    <Pencil size={13} />
+                  </button>
+                </>
+              )
+            ) : (
+              <span className="text-white-50 small flex-grow-1 px-1">
+                No tab groups
+              </span>
+            )}
+            <button
+              type="button"
+              className="browser-group-new-btn"
+              title="New Tab Group"
+              aria-label="New Tab Group"
               onClick={() => handleNewGroup()}
-              style={{ cursor: "pointer" }}
             >
-              <div className="col-12 d-flex align-items-center justify-content-center py-2">
-                <PlusCircle size={20} color="white" className="mr-2" />
-                <span className="text-white">Tab Group</span>
-              </div>
-            </ListGroupItem>
+              <PlusCircle size={16} />
+            </button>
           </div>
           <ListGroup className="w-100 bg-dark tabs-menu-scrollable browser-groups-list">
-            {groups.map((group) => renderGroup(group))}
+            {selectedGroup ? renderGroup(selectedGroup) : null}
           </ListGroup>
         </div>
       </div>

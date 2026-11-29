@@ -435,6 +435,20 @@ function Desktop(props) {
     }
 
     if (activeWindowId === appId) {
+      const currentTabWindow = activeTabId ? openTabs[activeTabId]?.window : null;
+      if (currentTabWindow !== appId) {
+        // Currently viewing another window's tab (e.g. a browser tab) — return to this app's last tab
+        closeAllSwitchers();
+        const tabIds = windowTabs[app.id] || [];
+        const lastTabId =
+          (activeTabs[app.id] && openTabs[activeTabs[app.id]] && activeTabs[app.id]) ||
+          tabIds.find((id: string) => openTabs[id]);
+        if (lastTabId && openTabs[lastTabId]) {
+          dispatch(sessionActionsImport.setActiveTab({ data: openTabs[lastTabId] }));
+        }
+        return;
+      }
+
       // Already on this app — toggle flat tab screenshot switcher
       if (showAppTabSwitcher && appTabSwitcherWindowId === appId) {
         closeAllSwitchers();

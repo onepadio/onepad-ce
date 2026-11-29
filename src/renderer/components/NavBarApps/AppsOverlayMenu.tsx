@@ -681,43 +681,6 @@ function AppsOverlayMenu({
 
           {/* Space apps */}
           {workspaceApps.map((app) => renderAppButton(app))}
-
-          {/* Others — end of dock */}
-          <button
-            className={`app-menu-item position-relative ${
-              activeWindowId?.startsWith("browser_") ? "active" : ""
-            } ${
-              isDeskFrontBrowser && !activeWindowId?.startsWith("browser_")
-                ? "desk-front"
-                : ""
-            } ${
-              pulsingWindowId?.startsWith("browser_")
-                ? "app-menu-item-pulse"
-                : ""
-            }`}
-            onClick={() => {
-              closeSidebarWindowIfOpen();
-              onBrowserClick();
-            }}
-            onMouseEnter={() => {
-              setHoveredApp("browser");
-              onBrowserHoverStart?.();
-            }}
-            onMouseLeave={() => {
-              setHoveredApp(null);
-              onBrowserHoverEnd?.();
-            }}
-          >
-            <WindowStack color="white" size={20} />
-            {browserTabsCount > 0 && (
-              <span className="position-absolute bottom-0 right-0 translate-middle badge rounded-pill bg-primary badge-count">
-                {browserTabsCount}
-              </span>
-            )}
-            {hoveredApp === "browser" && (
-              <div className="app-tooltip">Others</div>
-            )}
-          </button>
         </div>
       </div>
     </div>

@@ -23,6 +23,8 @@ import { appActions } from "../../store/app-slice";
 import { modalActions } from "../../store/modal-slice";
 import { sessionActions } from "../../store/session-slice";
 import { createBrowserGroup } from "../../util/browser";
+import { getSameSpaceBrowserWindowIds } from "../../util/browserWindows";
+import { windowServiceActions } from "../../store/window-service-slice";
 import {
   switchAppTab,
   switchBrowserTab,
@@ -75,6 +77,9 @@ function CenterSearchOverlay() {
   );
   const browserWindows = useSelector(
     (state: any) => state.session.browserWindows
+  );
+  const activeBrowserWindowId = useSelector(
+    (state: any) => state.session.activeBrowserWindowId
   );
   const searchEngine = useSelector(
     (state: any) => state.windowService.searchEngine
@@ -542,16 +547,44 @@ function CenterSearchOverlay() {
       url = engine + encodeURIComponent(raw);
     }
 
-    createBrowserGroup(
+    const sameSpaceIds = getSameSpaceBrowserWindowIds(
+      browserWindows,
       openWindows,
-      items || links,
-      isLocal,
-      desktop,
-      workspace,
-      dispatch,
-      url,
-      (browserWindows || []).length
+      workspace?.id
     );
+    const targetWindowId =
+      activeBrowserWindowId &&
+      sameSpaceIds.includes(activeBrowserWindowId) &&
+      openWindows[activeBrowserWindowId]
+        ? activeBrowserWindowId
+        : sameSpaceIds.length > 0
+          ? sameSpaceIds[sameSpaceIds.length - 1]
+          : null;
+
+    if (targetWindowId && openWindows[targetWindowId]) {
+      const targetWin = openWindows[targetWindowId];
+      if (!activeWindowId || activeWindowId === "launchpad") {
+        dispatch(sessionActions.setActiveWindow({ data: targetWin }));
+      }
+      dispatch(sessionActions.setActiveBrowserWindowId({ data: targetWindowId }));
+      dispatch(
+        windowServiceActions.openNewTab({
+          windowId: targetWindowId,
+          url,
+        })
+      );
+    } else {
+      createBrowserGroup(
+        openWindows,
+        items || links,
+        isLocal,
+        desktop,
+        workspace,
+        dispatch,
+        url,
+        (browserWindows || []).length
+      );
+    }
 
     close();
   }
