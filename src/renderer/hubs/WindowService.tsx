@@ -15,6 +15,7 @@ import {
 import { sessionActions } from "../store/session-slice";
 import { handleWindowOpened, closeWindow, closeMultipleWindows, openInternalWindow, openAppWindow } from "../services/window";
 import { closeTab, newTabForActiveWindow } from "../util/tabs";
+import { ensureSpaceBrowser } from "../util/browser";
 
 import { remoteIcons } from "../data/remote";
 
@@ -101,6 +102,10 @@ function WindowService() {
   );
   // @ts-expect-error TS(2571): Object is of type 'unknown'.
   const newTabUrl = useSelector((state) => state.windowService.newTabUrl);
+  const newTabActivate = useSelector(
+    // @ts-expect-error TS(2571): Object is of type 'unknown'.
+    (state) => state.windowService.newTabActivate !== false
+  );
   // @ts-expect-error TS(2571): Object is of type 'unknown'.
   const closeTabId = useSelector((state) => state.windowService.closeTabId);
   const closeWindowId = useSelector(
@@ -263,7 +268,7 @@ function WindowService() {
         break;
       case "newTab":
         log.debug("newTab action...");
-        addNewTab(newTabWindowId, newTabUrl);
+        addNewTab(newTabWindowId, newTabUrl, newTabActivate);
         break;
       case "moveTabToExternalWindow":
         log.debug("moveTabToExternalWindow action...");
@@ -440,7 +445,7 @@ function WindowService() {
     //toggle();
   }
 
-  function addNewTab(windowId: any, _url: any) {
+  function addNewTab(windowId: any, _url: any, activate = true) {
     let _window = openWindows[windowId];
     if (isUtilityOpen) {
       // add new tab to utility browser
@@ -477,15 +482,6 @@ function WindowService() {
           partition: _window.partition ? _window.partition : getPartitionId(workspace.id),
         };
 
-        //ActiveWindowTabs
-        let _activeWindowTabs = Object.assign([], activeWindowTabs);
-        _activeWindowTabs.push(_tab);
-        dispatch(
-          sessionActions.setActiveWindowTabs({ data: _activeWindowTabs })
-        );
-
-        //dispatch(sessionActions.setActiveTab({ data: _tab }));
-
         // OpenTabs
         let _openTabs = Object.assign({}, openTabs);
         _openTabs[_tab.id] = _tab;
@@ -502,15 +498,29 @@ function WindowService() {
           })
         );
 
-        dispatch(sessionActions.setActiveTab({data:_tab}));
-
-        // ActiveTabs
+        // ActiveTabs for this window (remembered last tab)
         let _activeTabs = Object.assign({}, activeTabs);
         _activeTabs[_window.id] = _tab.id;
         dispatch(sessionActions.setActiveTabs({ data: _activeTabs }));
-        
-        // Activate the window to show the new tab
-        dispatch(sessionActions.setActiveWindow({data: _window}));
+
+        if (activate) {
+          //ActiveWindowTabs
+          let _activeWindowTabs = Object.assign([], activeWindowTabs);
+          _activeWindowTabs.push(_tab);
+          dispatch(
+            sessionActions.setActiveWindowTabs({ data: _activeWindowTabs })
+          );
+          dispatch(sessionActions.setActiveTab({ data: _tab }));
+          dispatch(sessionActions.setActiveWindow({ data: _window }));
+        } else if (activeWindowId === _window.id) {
+          // Already on this window — show the new tab without a full window switch
+          let _activeWindowTabs = Object.assign([], activeWindowTabs);
+          _activeWindowTabs.push(_tab);
+          dispatch(
+            sessionActions.setActiveWindowTabs({ data: _activeWindowTabs })
+          );
+          dispatch(sessionActions.setActiveTab({ data: _tab }));
+        }
         return;
       } else {
         log.error("Tabs not enabled for this window");
@@ -904,59 +914,16 @@ export function activateBrowser(
   isLocal: boolean,
   dispatch: any
 ) {
-  let _openWindows = Object.assign({}, openWindows);
-  let _id = "browser_".concat(workspace.id);
-
-  log.debug("openLink");
-  log.debug("openInternalWindow:" + homePage);
-
-  if (openWindows[_id] != null) {
-    dispatch(
-      sessionActions.setActiveWindow({
-        data: openWindows[_id],
-      })
-    );
-    dispatch(sessionActions.addBrowserWindow({ data: _id }));
-    dispatch(sessionActions.setActiveBrowserWindowId({ data: _id }));
-    return;
-  }
-
-  let window = {
-    workspace: workspace.id,
-    id: _id,
-    url: ":browser",
-    location: "main",
-  };
-
-  openInternalWindow(window, items, openWindows, isLocal, (result: any) => {
-    if (result === undefined || result === null) {
-      return;
-    }
-    let _result = Object.assign({}, result);
-    _result.type = "browser";
-    _result.url = homePage;
-    _result.location = "main";
-    _result.desktop = desktop.id;
-    _result.workspace = workspace.id;
-
-    log.debug("Result:" + _result);
-
-    // OpenWindows
-    _openWindows[result.id] = _result;
-    dispatch(
-      sessionActions.setOpenWindows({
-        data: _openWindows,
-      })
-    );
-
-    // Create initial tab using WindowService
-    dispatch(windowServiceActions.openNewTab({
-      windowId: _result.id,
-      url: _result.data.startUrl
-    }));
-
-    dispatch(sessionActions.setActiveWindow({ data: _result }));
-    dispatch(sessionActions.addBrowserWindow({ data: _id }));
+  log.debug("activateBrowser", homePage);
+  ensureSpaceBrowser({
+    workspace,
+    desktop,
+    openWindows,
+    items,
+    isLocal,
+    dispatch,
+    homeUrl: homePage,
+    focus: true,
   });
 }
 

@@ -6,7 +6,7 @@
     /* Extended by default (apps overlay auto-hide / hidden) */
     height: calc(100vh - 90px) !important;
     max-height: calc(100vh - 90px) !important;
-    background-color: #1c2026 !important;
+    background-color: #292e36 !important;
     z-index: 1066;
     transform: translateX(-256px);
     transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out, height 0.3s cubic-bezier(0.4, 0, 0.2, 1), max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -47,11 +47,11 @@ body.apps-overlay-docked .vertical-tabbar{
 }
 
 .vertical-tabbar .bg-dark{
-    background-color: #1c2026 !important;
+    background-color: #292e36 !important;
 }
 
 .vertical-tabbar .list-group{
-    --bs-list-group-bg: #1c2026;
+    --bs-list-group-bg: #292e36;
     --bs-list-group-border-color: #3c3d3c;
     --bs-list-group-color: white;
     --bs-list-group-item-padding-x: unset;
@@ -71,7 +71,7 @@ body.apps-overlay-docked .vertical-tabbar{
     height: 100% !important;
     display: flex;
     flex-direction: column;
-    background-color: #1c2026;
+    background-color: #292e36;
     padding-top: 12px;
     padding-left: 8px;
     border-right: 1px solid rgba(255, 255, 255, 0.12);
@@ -80,11 +80,11 @@ body.apps-overlay-docked .vertical-tabbar{
 .vertical-tabbar .new-tab-button-fixed{
     flex-shrink: 0;
     width: 100%;
-    background-color: #1c2026;
+    background-color: #292e36;
 }
 
 .vertical-tabbar .new-tab-button-fixed .list-group-item{
-    background-color: #1c2026 !important;
+    background-color: #292e36 !important;
     border: none;
     border-radius: 8px;
     margin: 4px;
@@ -101,7 +101,7 @@ body.apps-overlay-docked .vertical-tabbar{
     overflow-y: auto;
     overflow-x: hidden;
     --bs-accordion-btn-color:white;
-    --bs-accordion-bg: #1c2026;
+    --bs-accordion-bg: #292e36;
     --bs-accordion-color: white;
     --bs-accordion-active-color: white;
     --bs-accordion-border-color: unset;
@@ -115,7 +115,7 @@ body.apps-overlay-docked .vertical-tabbar{
     height: calc(100vh - 30px) !important;
     overflow-y: auto;
     --bs-accordion-btn-color:white;
-    --bs-accordion-bg: #1c2026;
+    --bs-accordion-bg: #292e36;
     --bs-accordion-color: white;
     --bs-accordion-active-color: white;
     --bs-accordion-border-color: unset;
@@ -156,7 +156,7 @@ body.apps-overlay-docked .vertical-tabbar{
 }
 
 .tabs-menu .accordion-item .accordion-button.collapsed{
-    background-color: #1c2026;
+    background-color: #292e36;
 }
 
 .tabs-menu .accordion-item .accordion-button.collapsed:hover{

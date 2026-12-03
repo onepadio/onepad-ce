@@ -193,3 +193,296 @@
   font-size: 11px;
   font-weight: 500;
 }
+
+.tab-label-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 4px;
+  display: inline-block;
+}
+
+.tab-label-dot-empty {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+}
+
+.tab-label-context-menu {
+  position: fixed;
+  z-index: 12000;
+  min-width: 180px;
+  max-width: 240px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(22, 26, 34, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.tab-label-context-title {
+  padding: 4px 8px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(243, 244, 246, 0.55);
+}
+
+.tab-label-context-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tab-label-context-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #f3f4f6;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab-label-context-item:hover,
+.tab-label-context-item.is-active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tab-label-context-icon-btn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(243, 244, 246, 0.65);
+  cursor: pointer;
+}
+
+.tab-label-context-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.tab-label-context-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tab-label-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.tab-label-editor {
+  width: min(320px, calc(100vw - 32px));
+  padding: 14px;
+  border-radius: 12px;
+  background: #1a1f29;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+
+.tab-label-editor-title {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.tab-label-editor-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+  font-size: 13px;
+  outline: none;
+}
+
+.tab-label-editor-input:focus {
+  border-color: rgba(96, 165, 250, 0.7);
+}
+
+.tab-label-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tab-label-color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tab-label-color-swatch.is-selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55);
+}
+
+.tab-label-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.tab-label-editor-actions-right {
+  display: flex;
+  gap: 8px;
+}
+
+.tab-label-editor-primary,
+.tab-label-editor-secondary,
+.tab-label-editor-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tab-label-editor-primary {
+  background: rgba(59, 130, 246, 0.85);
+  border-color: rgba(59, 130, 246, 0.9);
+  color: #fff;
+}
+
+.tab-label-editor-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+}
+
+.tab-label-editor-danger {
+  background: transparent;
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.label-filter-dropdown {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.label-filter-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.label-filter-trigger:hover,
+.label-filter-dropdown.is-open .label-filter-trigger {
+  border-color: rgba(255, 255, 255, 0.32);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.label-filter-trigger-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label-filter-trigger-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label-filter-chevron {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.tab-label-dot-all {
+  background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+}
+
+.label-filter-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: min(280px, 50vh);
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(22, 26, 34, 0.98);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.label-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #f3f4f6;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.label-filter-option:hover,
+.label-filter-option.is-selected {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.label-filter-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label-filter-option-count {
+  flex-shrink: 0;
+  color: rgba(243, 244, 246, 0.55);
+  font-variant-numeric: tabular-nums;
+}

@@ -26,7 +26,8 @@ import './SearchBar.css'
 import { itemsDb } from "../../data/store";
 import { utilityAppItemsDb, utilityAppSearch } from "../UtilityAppsCanvas/utility_apps";
 import { createNavHistoryState } from "../../util/navHistory";
-import { createBrowserGroup } from "../../util/browser";
+import { openUrlInMainBrowser } from "../../util/browser";
+import { DEFAULT_SPACE_BROWSER_HOME_URL } from "../../util/browserWindows";
 
 function SearchBar(props: any){
     const dispatch = useDispatch();
@@ -290,17 +291,17 @@ function SearchBar(props: any){
 
     function handleSpaceBrowserSearch(queryOrUrl: any){
         log.debug("searchQuery", searchQuery);
-        // Always a new browser window — never a tab on the active group
-        createBrowserGroup(
-            openWindows,
-            items || links,
-            isLocal,
-            desktop,
+        openUrlInMainBrowser({
             workspace,
+            desktop,
+            openWindows,
+            windowTabs,
+            items: items || links,
+            isLocal,
             dispatch,
-            queryOrUrl,
-            (browserWindows || []).length
-        );
+            url: queryOrUrl || DEFAULT_SPACE_BROWSER_HOME_URL,
+            focus: true,
+        });
         setSearchQuery("");
         props.onSearchComplete?.();
     }

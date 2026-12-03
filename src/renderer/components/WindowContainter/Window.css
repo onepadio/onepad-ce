@@ -137,9 +137,36 @@ body.sidebar-auto-hide .app-window .webview-container.with-left-bar.chat-assista
     opacity: 1 !important;
 }
 
-.app-window .resized-webview-container{
-    left: 276px !important;
-    width: calc(100vw - 276px) !important;
+/* Keep webview-container plate in place (blur/bg stays);
+   only inset the live .webview so wallpaper isn't exposed.
+   Vertical tab bar: left 66px + width 256px = 322px viewport edge. */
+.app-window .webview-container.resized-webview-container .webview,
+body.tabbar-pinned .app-window .webview-container .webview {
+    left: 330px !important;
+    width: calc(100% - 342px) !important;
+}
+
+.app-window .webview-container.with-left-bar.resized-webview-container .webview,
+body.tabbar-pinned .app-window .webview-container.with-left-bar .webview {
+    /* container at left: 60px → clear tab bar (322) + 8px gap */
+    left: 270px !important;
+    width: calc(100% - 282px) !important;
+}
+
+.app-window .webview-container.resized-webview-container .device-preview-shell,
+body.tabbar-pinned .app-window .webview-container .device-preview-shell {
+    margin-left: 330px;
+}
+
+.app-window .webview-container.with-left-bar.resized-webview-container .device-preview-shell,
+body.tabbar-pinned .app-window .webview-container.with-left-bar .device-preview-shell {
+    margin-left: 270px;
+}
+
+body.tabbar-pinned .app-window .tabs-navbar,
+.app-window .tabs-navbar.resized-webview-container {
+    left: 330px !important;
+    width: calc(100vw - 330px) !important;
 }
 
 .no-tab-bar{

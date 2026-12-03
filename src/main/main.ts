@@ -701,6 +701,13 @@ app
       const ret = globalShortcut.register('Control+Space', () => {
         console.log('[center-search] Control+Space pressed, mainWindow=', !!mainWindow);
         if (mainWindow && !mainWindow.isDestroyed()) {
+          if (mainWindow.isMinimized()) {
+            mainWindow.restore();
+          }
+          if (!mainWindow.isVisible()) {
+            mainWindow.show();
+          }
+          mainWindow.focus();
           mainWindow.webContents.send('fromMain', {
             action: 'ctrl-space-pressed',
           });

@@ -22,8 +22,12 @@ import { openInternalWindow } from "../../services/window";
 import { appActions } from "../../store/app-slice";
 import { modalActions } from "../../store/modal-slice";
 import { sessionActions } from "../../store/session-slice";
-import { createBrowserGroup } from "../../util/browser";
-import { getSameSpaceBrowserWindowIds } from "../../util/browserWindows";
+import { ensureSpaceBrowser } from "../../util/browser";
+import {
+  getSameSpaceBrowserWindowIds,
+  getSpaceBrowserWindowId,
+  DEFAULT_SPACE_BROWSER_HOME_URL,
+} from "../../util/browserWindows";
 import { windowServiceActions } from "../../store/window-service-slice";
 import {
   switchAppTab,
@@ -97,6 +101,7 @@ function CenterSearchOverlay() {
 
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isVisible, setIsVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const isOpenRef = useRef(isOpen);
@@ -107,7 +112,16 @@ function CenterSearchOverlay() {
     isOpenRef.current = isOpen;
   }, [isOpen]);
 
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => setIsVisible(true), 16);
+      return () => clearTimeout(timer);
+    }
+    setIsVisible(false);
+  }, [isOpen]);
+
   const close = useCallback(() => {
+    setIsVisible(false);
     dispatch(modalActions.hideCenterSearch());
     setQuery("");
     setSuggestions([]);
@@ -120,6 +134,7 @@ function CenterSearchOverlay() {
     lastToggleAtRef.current = now;
 
     if (isOpenRef.current) {
+      setIsVisible(false);
       dispatch(modalActions.hideCenterSearch());
       setQuery("");
       setSuggestions([]);
@@ -222,6 +237,8 @@ function CenterSearchOverlay() {
   }, [close, isOpen]);
 
   const spaceItems: SpaceSearchItem[] = useMemo(() => {
+    if (!isOpen) return [];
+
     const list: SpaceSearchItem[] = [];
 
     (apps || []).forEach((app: any) => {
@@ -278,17 +295,19 @@ function CenterSearchOverlay() {
     });
 
     return list;
-  }, [apps, links, profileId, platform]);
+  }, [isOpen, apps, links, profileId, platform]);
 
   const matchedItems = useMemo(() => {
+    if (!isOpen) return [];
     const q = query.trim().toLowerCase();
     if (!q) return [];
     return spaceItems
       .filter((item) => item.title.toLowerCase().includes(q))
       .slice(0, 24);
-  }, [query, spaceItems]);
+  }, [isOpen, query, spaceItems]);
 
   const matchedTabs: TabSearchItem[] = useMemo(() => {
+    if (!isOpen) return [];
     const q = query.trim().toLowerCase();
     if (!q) return [];
 
@@ -338,7 +357,7 @@ function CenterSearchOverlay() {
         return bTs - aTs;
       })
       .slice(0, 16);
-  }, [query, openTabs, openWindows, workspace?.id]);
+  }, [isOpen, query, openTabs, openWindows, workspace?.id]);
 
   function getPartitionId(item: SpaceSearchItem) {
     let partition = "";
@@ -547,42 +566,54 @@ function CenterSearchOverlay() {
       url = engine + encodeURIComponent(raw);
     }
 
+    const spaceBrowserId = workspace?.id
+      ? getSpaceBrowserWindowId(workspace.id)
+      : null;
     const sameSpaceIds = getSameSpaceBrowserWindowIds(
       browserWindows,
       openWindows,
       workspace?.id
     );
-    const targetWindowId =
-      activeBrowserWindowId &&
-      sameSpaceIds.includes(activeBrowserWindowId) &&
-      openWindows[activeBrowserWindowId]
-        ? activeBrowserWindowId
-        : sameSpaceIds.length > 0
-          ? sameSpaceIds[sameSpaceIds.length - 1]
-          : null;
 
-    if (targetWindowId && openWindows[targetWindowId]) {
+    // Prefer the canonical Space browser; fall back to active / other same-space groups.
+    let targetWindowId =
+      spaceBrowserId && openWindows[spaceBrowserId]
+        ? spaceBrowserId
+        : activeBrowserWindowId &&
+            sameSpaceIds.includes(activeBrowserWindowId) &&
+            openWindows[activeBrowserWindowId]
+          ? activeBrowserWindowId
+          : sameSpaceIds.length > 0
+            ? sameSpaceIds[sameSpaceIds.length - 1]
+            : null;
+
+    if (!targetWindowId && workspace && desktop) {
+      targetWindowId = ensureSpaceBrowser({
+        workspace,
+        desktop,
+        openWindows,
+        windowTabs,
+        items: items || links,
+        isLocal,
+        dispatch,
+        homeUrl: DEFAULT_SPACE_BROWSER_HOME_URL,
+        focus: false,
+      });
+    }
+
+    if (targetWindowId) {
       const targetWin = openWindows[targetWindowId];
-      if (!activeWindowId || activeWindowId === "launchpad") {
+      if (targetWin && (!activeWindowId || activeWindowId === "launchpad")) {
         dispatch(sessionActions.setActiveWindow({ data: targetWin }));
       }
-      dispatch(sessionActions.setActiveBrowserWindowId({ data: targetWindowId }));
+      dispatch(
+        sessionActions.setActiveBrowserWindowId({ data: targetWindowId })
+      );
       dispatch(
         windowServiceActions.openNewTab({
           windowId: targetWindowId,
           url,
         })
-      );
-    } else {
-      createBrowserGroup(
-        openWindows,
-        items || links,
-        isLocal,
-        desktop,
-        workspace,
-        dispatch,
-        url,
-        (browserWindows || []).length
       );
     }
 
@@ -598,10 +629,13 @@ function CenterSearchOverlay() {
     runBrowserQuery(phrase);
   }
 
-  if (!isOpen) return null;
-
   return (
-    <div className="center-search-overlay" role="dialog" aria-modal="true">
+    <div
+      className={`center-search-overlay${isVisible ? " visible" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-hidden={!isOpen && !isVisible}
+    >
       <div className="center-search-panel" ref={panelRef}>
         <form
           className="center-search-form"

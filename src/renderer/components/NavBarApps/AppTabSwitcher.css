@@ -4,6 +4,15 @@
   inset: 0;
   z-index: 1997;
   background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.app-tab-switcher-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
 }
 
 /* Sits just above AppsOverlayMenu (bottom: 36px, ~60px tall content) */
@@ -16,7 +25,16 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
-  animation: appTabSwitcherSlideIn 0.18s ease-out;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.12s ease, visibility 0.12s ease, transform 0.12s ease;
+}
+
+.app-tab-switcher-strip.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }
 
 /* Centered on the dock app icon (left = icon center, clamped in JS) */
@@ -25,33 +43,11 @@
   width: max-content;
   max-width: calc(100vw - 32px);
   justify-content: flex-start;
-  transform: translateX(-50%);
+  transform: translate(-50%, 6px);
 }
 
-@keyframes appTabSwitcherSlideIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 8px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-.app-tab-switcher-strip:not(.app-tab-switcher-strip-anchored) {
-  animation-name: appTabSwitcherSlideInCentered;
-}
-
-@keyframes appTabSwitcherSlideInCentered {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.app-tab-switcher-strip-anchored.visible {
+  transform: translate(-50%, 0);
 }
 
 .app-tab-switcher-strip-inner {
@@ -62,9 +58,8 @@
   width: fit-content;
   max-width: 100%;
   padding: 8px 8px 8px 10px;
-  background-color: #25292f66;
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
+  /* Opaque panel — backdrop-filter stalls with many webviews */
+  background-color: rgba(28, 31, 36, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);

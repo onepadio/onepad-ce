@@ -61,6 +61,8 @@ import {
   Robot,
   Justify,
   ListTask,
+  LayoutSidebar,
+  LayoutSidebarInset,
   ThreeDotsVertical,
   BoxArrowUpRight,
 } from "react-bootstrap-icons";
@@ -118,6 +120,10 @@ import {
   scheduleTabNavHistoryPersist,
 } from "../../util/navHistory";
 import { formatRelativeTime } from "../../util/time";
+import {
+  DEFAULT_SPACE_BROWSER_HOME_URL,
+  isSpaceBrowserWindow,
+} from "../../util/browserWindows";
 
 function AddressBar(props: any) {
   const dispatch = useDispatch();
@@ -167,6 +173,9 @@ function AddressBar(props: any) {
   );
 
   const showSidebar = useSelector((state: any) => state.window.showSidebar);
+  const sidebarPinned = useSelector(
+    (state: any) => !!state.window.sidebarPinned
+  );
   const closedExternalTabId = useSelector(
     (state: any) => state.session.closedExternalTabId
   );
@@ -621,6 +630,42 @@ function AddressBar(props: any) {
 
   function handleCloseWindow() {
     let _window = openWindows[activeWindow.id];
+
+    // Canonical Space browser cannot be destroyed — reset to a New Tab.
+    if (
+      _window?.type === "browser" &&
+      isSpaceBrowserWindow(
+        activeWindow.id,
+        _window.workspace || workspace?.id
+      )
+    ) {
+      const tabIds = Array.isArray(windowTabs[activeWindow.id])
+        ? [...windowTabs[activeWindow.id]]
+        : [];
+      const nextOpenTabs = { ...openTabs };
+      tabIds.forEach((tabId: string) => {
+        delete nextOpenTabs[tabId];
+        try {
+          localStorage.removeItem("screenshot-" + tabId);
+        } catch {
+          // ignore
+        }
+      });
+      dispatch(sessionActions.setOpenTabs({ data: nextOpenTabs }));
+      dispatch(
+        sessionActions.setWindowTabs({
+          data: { ...windowTabs, [activeWindow.id]: [] },
+        })
+      );
+      dispatch(
+        windowServiceActions.openNewTab({
+          windowId: activeWindow.id,
+          url: DEFAULT_SPACE_BROWSER_HOME_URL,
+        })
+      );
+      return;
+    }
+
     let _autoSave =
       _window.data.autoSave !== undefined ? _window.data.autoSave : false;
     if (sessionState.isInSession || !_autoSave) {
@@ -1053,21 +1098,22 @@ function AddressBar(props: any) {
           <div className="d-flex justify-content-center align-items-center position-relative">
           <Button
             id={"home-button-" + workspace.id}
-            className="btn btn-dark ml-3"
-            onClick={() => dispatch(windowActions.showSideBar({}))}
+            className={`btn btn-dark ml-3${sidebarPinned ? " address-bar-sidebar-pinned" : ""}`}
+            title={
+              sidebarPinned
+                ? "Unpin tab bar"
+                : "Keep tab bar open"
+            }
+            aria-pressed={sidebarPinned}
+            onClick={() => dispatch(windowActions.togglePinSidebar())}
           >
-            <ListTask size={20} />
-          </Button>
-          {(windowTabs[activeWindowId]?.length || 0) > 0 && (
-              <Badge
-                color="primary"
-                pill
-                className="position-absolute translate-middle"
-                style={{ top: '15px', right: '-12px' }}
-              >
-                {windowTabs[activeWindowId]?.length || 0}
-              </Badge>
+            {sidebarPinned || showSidebar ? (
+              <LayoutSidebarInset size={20} />
+            ) : (
+              <LayoutSidebar size={20} />
             )}
+          </Button>
+          
           </div>
           <Button
             id={"home-button-" + activeTabId}

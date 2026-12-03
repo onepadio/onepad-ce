@@ -7,7 +7,8 @@ import { sessionActions } from "../../store/session-slice";
 import { appActions } from "../../store/app-slice";
 import { getBrowserWindowIds } from "../../util/browserWindows";
 import { getTabScreenshot, truncateTabTitle } from "../../util/browserTabGroups";
-import { createBrowserGroup } from "../../util/browser";
+import { openUrlInMainBrowser } from "../../util/browser";
+import { DEFAULT_SPACE_BROWSER_HOME_URL } from "../../util/browserWindows";
 import { ScreenshotService } from "../../services/screenshot";
 import { resolveIconUrl } from "./resolveIconUrl";
 import { getWindowLiveActiveTab } from "./windowTab";
@@ -147,17 +148,16 @@ function OthersWindowSwitcher({
     thumbs.length >= 1;
 
   const handleNewWindow = useCallback(() => {
-    const homePage = newTabUrl || "https://www.google.com/";
-    createBrowserGroup(
+    openUrlInMainBrowser({
+      workspace,
+      desktop,
       openWindows,
       items,
       isLocal,
-      desktop,
-      workspace,
       dispatch,
-      homePage,
-      (browserWindows || []).length
-    );
+      url: newTabUrl || DEFAULT_SPACE_BROWSER_HOME_URL,
+      focus: true,
+    });
   }, [
     newTabUrl,
     openWindows,
@@ -166,7 +166,6 @@ function OthersWindowSwitcher({
     desktop,
     workspace,
     dispatch,
-    browserWindows,
   ]);
 
   const handleSelect = useCallback(

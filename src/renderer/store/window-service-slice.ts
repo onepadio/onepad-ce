@@ -8,6 +8,8 @@ const windowServiceSlice = createSlice({
     serviceAction: "",
     newTabWindowId: "",
     newTabUrl: "",
+    /** When false, create the tab without activating its window (stay on current app). */
+    newTabActivate: true,
     /** Window id whose dock icon should animate (link-opened new tab) */
     dockPulseWindowId: "",
     dockPulseToken: 0,
@@ -42,6 +44,7 @@ const windowServiceSlice = createSlice({
     openNewTab(state, action) {
         state.newTabWindowId = action.payload.windowId;
         state.newTabUrl = action.payload.url;
+        state.newTabActivate = action.payload.activate !== false;
         state.serviceAction = "newTab";
         state.serviceActionId = uuidv4();
     },

@@ -108,7 +108,9 @@ function BrowserWindow(props: any) {
 
   const isDeveloperMode = useSelector((state: any) => state.settings.isDeveloperMode);
 
-  const showSidebar = useSelector((state: any) => state.window.showSidebar);
+  const sidebarPinned = useSelector(
+    (state: any) => !!state.window.sidebarPinned
+  );
 
   const closedExternalTabId = useSelector((state: any) => state.session.closedExternalTabId);
 
@@ -317,15 +319,15 @@ function BrowserWindow(props: any) {
     const container = document.getElementById(props.tabId);
     const tabsNavBar = document.getElementById(tabsNavBarId);
     if (container != null) {
-      if(showSidebar){
+      if (sidebarPinned) {
         container.classList.add("resized-webview-container");
-        tabsNavBar.classList.add("resized-webview-container");
-      }else{
+        tabsNavBar?.classList.add("resized-webview-container");
+      } else {
         container.classList.remove("resized-webview-container");
-        tabsNavBar.classList.remove("resized-webview-container");
+        tabsNavBar?.classList.remove("resized-webview-container");
       }
     }
-  }, [showSidebar]);
+  }, [sidebarPinned]);
 
   useEffect(() => {
     if(activeTabId !== props.tabId) return;

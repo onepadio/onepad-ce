@@ -4,7 +4,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { openInternalWindow} from '../services/window'
 import { windowServiceActions } from "../store/window-service-slice";
 import { createNavHistoryState } from "./navHistory";
-import { createBrowserGroup } from "./browser";
+import { openUrlInMainBrowser } from "./browser";
+import { DEFAULT_SPACE_BROWSER_HOME_URL } from "./browserWindows";
 
 // @ts-expect-error
 import globe_icon from '../images/globe_icon_96.png';
@@ -128,28 +129,23 @@ function linkTab(windowId: any, url: any, icon: any, title: any, desktop: any, w
     }
   }
 
-/** Always open a new browser window/group — never add a tab to the active browser. */
+/** Open URL/search as a new tab on the Main browser for the active space. */
 export function handleSpaceBrowserSearch(
     queryOrUrl: any, searchQuery: any, links: any, openWindows: any, activeBrowserWindowId: any, activeTabs: any, desktop: any, workspace: any, dispatch: any, sessionActions: any, setSearchQuery: any, isLocal: any, openTabs: any, windowTabs: any,
     items: any = null, browserWindowsLength: number | null = null
     ){
     log.debug("searchQuery", searchQuery);
-    const browserCount =
-      browserWindowsLength != null
-        ? browserWindowsLength
-        : Object.values(openWindows || {}).filter(
-            (w: any) => w?.type === "browser"
-          ).length;
-    createBrowserGroup(
-      openWindows,
-      items || links,
-      isLocal,
-      desktop,
+    openUrlInMainBrowser({
       workspace,
+      desktop,
+      openWindows,
+      windowTabs,
+      items: items || links,
+      isLocal,
       dispatch,
-      queryOrUrl,
-      browserCount
-    );
+      url: queryOrUrl || DEFAULT_SPACE_BROWSER_HOME_URL,
+      focus: true,
+    });
     setSearchQuery("");
 }
 

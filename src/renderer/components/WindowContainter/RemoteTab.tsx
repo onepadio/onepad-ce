@@ -94,7 +94,9 @@ function RemoteTab(props: any) {
   
   const isDesktopStickyMode = useSelector((state: any) => state.settings.isDesktopStickyMode);
   
-  const showSidebar = useSelector((state: any) => state.window.showSidebar);
+  const sidebarPinned = useSelector(
+    (state: any) => !!state.window.sidebarPinned
+  );
 
   const [webview, setWebView] = useState(null);
   const [sleepWebView, setSleepWebView] = useState(false);
@@ -281,13 +283,13 @@ function RemoteTab(props: any) {
   useEffect(() => {
     const container = document.getElementById(props.tabId);
     if (container != null) {
-      if(showSidebar){
+      if (sidebarPinned) {
         container.classList.add("resized-webview-container");
-      }else{
+      } else {
         container.classList.remove("resized-webview-container");
       }
     }
-  }, [showSidebar]);
+  }, [sidebarPinned]);
 
   useEffect(() => {
     const container = document.getElementById(props.tabId);

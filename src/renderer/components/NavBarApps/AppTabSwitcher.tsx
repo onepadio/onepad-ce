@@ -57,10 +57,28 @@ function AppTabSwitcher({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [positionLeft, setPositionLeft] = useState<number | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [cachedWindowId, setCachedWindowId] = useState<string | null>(null);
 
-  const tabIds = windowId
-    ? getSortedTabIdsForWindow(windowId, windowTabs, openTabs)
-    : [];
+  const effectiveWindowId = windowId || cachedWindowId;
+  const targetWindow = effectiveWindowId
+    ? openWindows?.[effectiveWindowId]
+    : null;
+  // Browser windows use BrowserTabSwitcher — never show here
+  const isBrowserWindow = targetWindow?.type === "browser";
+  const tabIds =
+    effectiveWindowId && !isBrowserWindow
+      ? getSortedTabIdsForWindow(effectiveWindowId, windowTabs, openTabs)
+      : [];
+
+  useEffect(() => {
+    if (open && windowId) {
+      setCachedWindowId(windowId);
+      const timer = setTimeout(() => setIsVisible(true), 16);
+      return () => clearTimeout(timer);
+    }
+    setIsVisible(false);
+  }, [open, windowId]);
 
   const updateScrollButtons = useCallback(() => {
     const el = scrollRef.current;
@@ -145,7 +163,8 @@ function AppTabSwitcher({
     };
   }, [open, tabIds.length, screenShotStatusVersion, updateScrollButtons, updateHorizontalPosition]);
 
-  if (!open || !windowId) return null;
+  // Stay mounted after first open so reopen is a class flip (no remount/blur cost).
+  if (!effectiveWindowId || isBrowserWindow) return null;
 
   function handleSelectTab(tab: any) {
     if (!tab) return;
@@ -154,7 +173,7 @@ function AppTabSwitcher({
   }
 
   function handleNewTab() {
-    const targetWindow = openWindows[windowId!];
+    const targetWindow = openWindows[effectiveWindowId!];
     if (!targetWindow) return;
     newTabForActiveWindow(
       dispatch,
@@ -222,17 +241,22 @@ function AppTabSwitcher({
   return (
     <>
       <div
-        className="app-tab-switcher-backdrop"
+        className={clsx(
+          "app-tab-switcher-backdrop",
+          isVisible && "visible"
+        )}
         onClick={onClose}
         aria-hidden="true"
       />
       <div
         className={clsx(
           "app-tab-switcher-strip",
-          anchored && "app-tab-switcher-strip-anchored"
+          anchored && "app-tab-switcher-strip-anchored",
+          isVisible && "visible"
         )}
         role="dialog"
         aria-label="Switch app tab"
+        aria-hidden={!open && !isVisible}
         style={anchored ? { left: positionLeft } : undefined}
       >
         <div
@@ -257,7 +281,7 @@ function AppTabSwitcher({
             <div
               ref={scrollRef}
               className="app-tab-switcher-scroll"
-              key={`app-row-${windowId}-${screenShotStatusVersion}`}
+              key={`app-row-${effectiveWindowId}-${screenShotStatusVersion}`}
             >
               {tabIds.length === 0 ? (
                 <div className="app-tab-switcher-empty">No tabs open</div>

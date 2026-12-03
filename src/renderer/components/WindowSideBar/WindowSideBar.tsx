@@ -8,7 +8,8 @@ import { windowActions } from "../../store/window-slice";
 import { sessionActions } from "../../store/session-slice";
 import { appActions } from "../../store/app-slice";
 
-import { createBrowserGroup } from "../../util/browser";
+import { openUrlInMainBrowser } from "../../util/browser";
+import { DEFAULT_SPACE_BROWSER_HOME_URL } from "../../util/browserWindows";
 
 import "./WindowSideBar.css";
 import { Button, ListGroup, ListGroupItem } from "reactstrap";
@@ -149,16 +150,16 @@ function WindowSideBar(){
     }
 
     function newBrowserWindow(){
-      createBrowserGroup(
+      openUrlInMainBrowser({
+        workspace,
+        desktop,
         openWindows,
         items,
         isLocal,
-        desktop,
-        workspace,
         dispatch,
-        homePage,
-        (browserWindows || []).length
-      );
+        url: homePage || DEFAULT_SPACE_BROWSER_HOME_URL,
+        focus: true,
+      });
     }
 
     function handleSwitchBrowserWindow(key: any){
@@ -290,17 +291,21 @@ function WindowSideBar(){
                 </Button>
             </ListGroupItem>
             {
-              activeWindow.type === "browser" ? browserWindows.map((item: any,index: any) => (
-                 numberIcon(item, index)
-              )) : (<></>)
-            }
-            {
-              activeWindow.type === "browser" && browserWindows.length < 9 && (
+              activeWindow.type === "browser" ? (
                 <ListGroupItem>
-                  <Button color="dark" onClick={() => newBrowserWindow()} data-bs-toggle="tooltip" data-bs-placement="right" title="New Tab Group" data-bs-custom-className="custom-tooltip">
+                  <Button
+                    color="dark"
+                    onClick={() => newBrowserWindow()}
+                    data-bs-toggle="tooltip"
+                    data-bs-placement="right"
+                    title="New Tab"
+                    data-bs-custom-className="custom-tooltip"
+                  >
                     <PlusLg size={20} />
                   </Button>
                 </ListGroupItem>
+              ) : (
+                <></>
               )
             }
           </ListGroup>

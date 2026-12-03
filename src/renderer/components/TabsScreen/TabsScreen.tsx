@@ -42,7 +42,9 @@ function TabsScreen(props: any) {
     const screenShotStatusVersion = useSelector((state: any) => state.app.screenShotStatusVersion);
 
 
-    const showSidebar = useSelector((state: any) => state.window.showSidebar);
+    const sidebarPinned = useSelector(
+      (state: any) => !!state.window.sidebarPinned
+    );
 
     const isSharedAppsEnabled = useSelector((state: any) => state.settings.isSharedAppsEnabled);
 
@@ -82,13 +84,13 @@ function TabsScreen(props: any) {
 
     useEffect(() => {
         const container = document.getElementById(domId);
-        if(showSidebar){
+        if (!container) return;
+        if (sidebarPinned) {
             container.classList.add("resized-webview-container");
-        }else{
+        } else {
             container.classList.remove("resized-webview-container");
         }
-
-      }, [showSidebar]);
+      }, [sidebarPinned]);
 
       useEffect(() => {
         const container = document.getElementById(domId);

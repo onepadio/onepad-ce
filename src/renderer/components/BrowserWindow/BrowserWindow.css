@@ -9,9 +9,18 @@
     transition: all 0.5s ease;
 }
 
-.browser-window .resized-webview-container{
-    left: 276px !important;
-    width: calc(100vw - 276px) !important;
+/* Keep container bg in place; inset only the webview.
+   Tab bar ends at 322px; browser container starts at 48px. */
+.browser-window .webview-container.resized-webview-container .webview,
+body.tabbar-pinned .browser-window .webview-container .webview {
+    left: 282px !important;
+    width: calc(100% - 294px) !important;
+}
+
+body.tabbar-pinned .browser-window .tabs-navbar,
+.browser-window .tabs-navbar.resized-webview-container {
+    left: 330px !important;
+    width: calc(100vw - 330px) !important;
 }
 
 .browser-window .webview{

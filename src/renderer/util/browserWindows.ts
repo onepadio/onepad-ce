@@ -1,5 +1,31 @@
 import { sessionActions } from "../store/session-slice";
 
+export const SPACE_BROWSER_GROUP_NAME = "Main";
+export const DEFAULT_SPACE_BROWSER_HOME_URL = "https://www.google.com/";
+
+/** Canonical browser window id for a space — always present, never destroyed. */
+export function getSpaceBrowserWindowId(workspaceId: string): string {
+  return `browser_${workspaceId}`;
+}
+
+export function isSpaceBrowserWindow(
+  windowId: string | null | undefined,
+  workspaceId?: string | null
+): boolean {
+  if (!windowId || !workspaceId) return false;
+  return windowId === getSpaceBrowserWindowId(workspaceId);
+}
+
+/** True when the window record is the canonical Space browser for its workspace. */
+export function isSpaceBrowserWindowRecord(win: any): boolean {
+  if (!win?.id) return false;
+  if (win.groupName === SPACE_BROWSER_GROUP_NAME) return true;
+  if (win.workspace && win.id === getSpaceBrowserWindowId(win.workspace)) {
+    return true;
+  }
+  return false;
+}
+
 /** Resolve a browser window registry entry that may be an id string or a window object. */
 export function resolveBrowserWindowId(entry: any): string | null {
   if (typeof entry === "string") return entry;

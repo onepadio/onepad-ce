@@ -83,6 +83,9 @@ function VerticalTabBar(){
     const desktop = useSelector((state: any) => state.workspace.selectedDesktop);
 
     const showSidebar = useSelector((state: any) => state.window.showSidebar);
+    const sidebarPinned = useSelector(
+      (state: any) => !!state.window.sidebarPinned
+    );
 
     const [inProgress, setInProgress] = useState(false);
     const [style, setStyle] = useState("list");
@@ -575,6 +578,9 @@ function VerticalTabBar(){
     };
 
     function closeTabSidebar(e?: React.MouseEvent) {
+      if (sidebarPinned) {
+        return;
+      }
       if (e && isNodeInAppsMenu(e.relatedTarget)) {
         // Moving back to the apps sidebar — keep tab bar open so both stay linked
         return;
@@ -598,21 +604,21 @@ function VerticalTabBar(){
           </div>
         )}
 
-        <div
-          className={clsx(
-            "!m-0 fixed inset-0",
-            "items-end justify-end",
-            "vertical-tab-bar-overlay",
-            "flex",
-          )}
-          id="vertical-tab-bar-overlay"
-          onClick={() => {
-            dispatch(windowActions.hideSidebar({}));
-            requestSidebarAutoHide();
-          }}
-          >
-
-        </div>
+        {!sidebarPinned ? (
+          <div
+            className={clsx(
+              "!m-0 fixed inset-0",
+              "items-end justify-end",
+              "vertical-tab-bar-overlay",
+              "flex",
+            )}
+            id="vertical-tab-bar-overlay"
+            onClick={() => {
+              dispatch(windowActions.hideSidebar({}));
+              requestSidebarAutoHide();
+            }}
+          />
+        ) : null}
         <div id="vertical-tab-bar" className="d-flex justify-content-start vertical-tabbar w-100" onMouseLeave={(e) => closeTabSidebar(e)}>
 
           {tabsMenu()}

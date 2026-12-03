@@ -19,6 +19,8 @@ import XAppService from './xapp';
 import { focusBuiltinWindow, isBuiltinWindow } from '../builtin';
 import { hydrateDesktop3dZoomsFromWorkspace } from '../util/desktop3dZooms';
 import { hydrateDesktop3dExperienceFromWorkspace } from '../util/desktop3dExperience';
+import { ensureSpaceBrowser } from '../util/browser';
+import { DEFAULT_SPACE_BROWSER_HOME_URL } from '../util/browserWindows';
 
 export const LOCAL_WORKSPACE_ID = "device";
 export const LOCAL_WORKSPACE_NAME = "Device";
@@ -414,6 +416,19 @@ export class WorkspaceService{
             }
             */
 
+            // Always keep a canonical Space browser for this workspace (no focus steal).
+            ensureSpaceBrowser({
+                workspace,
+                desktop,
+                openWindows: _openWindows,
+                windowTabs: _windowTabs,
+                items: [..._apps, ...links],
+                isLocal: workspaceState?.isLocal,
+                dispatch,
+                homeUrl: DEFAULT_SPACE_BROWSER_HOME_URL,
+                focus: false,
+            });
+
         }catch(e){
             dispatch(sessionActions.setOpenWindows({data: {}}));
             dispatch(sessionActions.setOpenTabs({data: {}}));
@@ -427,6 +442,23 @@ export class WorkspaceService{
             dispatch(sessionActions.setActiveDesktopWindows({data: {}}));
             dispatch(workspaceActions.setSessions({ data: [] }));
             dispatch(workspaceActions.setCurrentSession({}));
+
+            // Still ensure Space browser after a failed restore.
+            try {
+                ensureSpaceBrowser({
+                    workspace,
+                    desktop,
+                    openWindows: {},
+                    windowTabs: {},
+                    items: [],
+                    isLocal: workspaceState?.isLocal,
+                    dispatch,
+                    homeUrl: DEFAULT_SPACE_BROWSER_HOME_URL,
+                    focus: false,
+                });
+            } catch (ensureErr) {
+                log.error("ensureSpaceBrowser after select failure", ensureErr);
+            }
         }
 
         return workspace;

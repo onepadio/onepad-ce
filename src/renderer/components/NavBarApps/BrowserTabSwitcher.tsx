@@ -15,8 +15,9 @@ import {
   getSameSpaceBrowserWindowIds,
   resolveBrowserWindowId,
 } from "../../util/browserWindows";
-import { createBrowserGroup } from "../../util/browser";
+import { openUrlInMainBrowser } from "../../util/browser";
 import { closeTab, newTabForActiveWindow } from "../../util/tabs";
+import { DEFAULT_SPACE_BROWSER_HOME_URL } from "../../util/browserWindows";
 import { closeWindow } from "../../services/window";
 import { sessionActions } from "../../store/session-slice";
 import { formatTabTimeMeta } from "../../util/time";
@@ -93,20 +94,19 @@ function BrowserTabSwitcher({
     onClose();
   }
 
-  function handleNewGroup() {
-    const created = createBrowserGroup(
+  function handleNewTab() {
+    openUrlInMainBrowser({
+      workspace,
+      desktop,
       openWindows,
+      windowTabs,
       items,
       isLocal,
-      desktop,
-      workspace,
       dispatch,
-      homePage,
-      (browserWindows || []).length
-    );
-    if (created) {
-      onClose();
-    }
+      url: homePage || DEFAULT_SPACE_BROWSER_HOME_URL,
+      focus: true,
+    });
+    onClose();
   }
 
   function handleNewTabInWindow(windowId: string, e?: MouseEvent) {
@@ -360,11 +360,11 @@ function BrowserTabSwitcher({
               <button
                 type="button"
                 className="browser-tab-switcher-new-tab"
-                onClick={handleNewGroup}
-                title="New Tab Group"
+                onClick={handleNewTab}
+                title="New Tab"
               >
                 <PlusCircle size={16} />
-                <span>Tab Group</span>
+                <span>New Tab</span>
               </button>
               <button
                 type="button"

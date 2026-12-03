@@ -118,7 +118,9 @@ function WindowBar(props: any) {
 
   const isDeveloperMode = useSelector((state: any) => state.settings.isDeveloperMode);
 
-  const showSidebar = useSelector((state: any) => state.window.showSidebar);
+  const sidebarPinned = useSelector(
+    (state: any) => !!state.window.sidebarPinned
+  );
 
   const closedExternalTabId = useSelector((state: any) => state.session.closedExternalTabId);
 
@@ -280,18 +282,22 @@ function WindowBar(props: any) {
   }, [takeScreenShot, props.location, openTabs, activeTabId, webview, dispatch]);
 
   useEffect(() => {
-    const container = document.getElementById(activeTabId);
+    // TabWindow mounts containers as webview-container-${tabId}
+    // Only shrink when pinned; unpinned open overlays the webview
+    const container =
+      document.getElementById(`webview-container-${activeTabId}`) ||
+      document.getElementById(activeTabId);
     const tabsNavBar = document.getElementById(tabsNavBarId);
-    if (container != null && tabsNavBar != null) {
-      if(showSidebar){
+    if (container != null) {
+      if (sidebarPinned) {
         container.classList.add("resized-webview-container");
-        tabsNavBar.classList.add("resized-webview-container");
-      }else{
+        tabsNavBar?.classList.add("resized-webview-container");
+      } else {
         container.classList.remove("resized-webview-container");
-        tabsNavBar.classList.remove("resized-webview-container");
+        tabsNavBar?.classList.remove("resized-webview-container");
       }
     }
-  }, [showSidebar, activeTabId, webview]);
+  }, [sidebarPinned, activeTabId, webview]);
 
   useEffect(() => {
     if(!isFullScreen) return;

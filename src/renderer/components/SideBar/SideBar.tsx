@@ -55,6 +55,9 @@ function SideBar() {
   const isSidebarWindowOpen = useSelector((state: any) => state.sidebar.isOpen);
   const openedApps = useSelector((state: any) => state.sidebar.openedApps);
   const showTabSidebar = useSelector((state: any) => state.window.showSidebar);
+  const sidebarPinned = useSelector(
+    (state: any) => !!state.window.sidebarPinned
+  );
 
   type HideMode = 'always-on-top' | 'auto-hide';
   const [hideMode, setHideMode] = useState<HideMode>('always-on-top');
@@ -108,6 +111,7 @@ function SideBar() {
   useEffect(() => {
     const onAutoHideRequest = () => {
       if (!shouldAutoHide) return;
+      if (sidebarPinned) return;
       clearHideTimeout();
       setIsVisible(false);
       dispatch(windowActions.hideSidebar({}));
@@ -116,7 +120,7 @@ function SideBar() {
     return () => {
       window.removeEventListener(SIDEBAR_AUTOHIDE_EVENT, onAutoHideRequest);
     };
-  }, [shouldAutoHide, dispatch]);
+  }, [shouldAutoHide, sidebarPinned, dispatch]);
 
   // Expand webview/address bar to full width when sidebar auto-hides
   useEffect(() => {
@@ -129,6 +133,18 @@ function SideBar() {
       document.body.classList.remove('sidebar-auto-hide');
     };
   }, [shouldAutoHide]);
+
+  // Shrink webview only when tab bar is pinned; unpinned open is overlay-only
+  useEffect(() => {
+    if (sidebarPinned) {
+      document.body.classList.add('tabbar-pinned');
+    } else {
+      document.body.classList.remove('tabbar-pinned');
+    }
+    return () => {
+      document.body.classList.remove('tabbar-pinned');
+    };
+  }, [sidebarPinned]);
 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();

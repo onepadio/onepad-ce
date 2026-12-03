@@ -9,7 +9,9 @@ import BrowserStateService from "../services/browsers";
 import XAppService from "../services/xapp";
 import { windowServiceActions } from "renderer/store/window-service-slice";
 import {
+  DEFAULT_SPACE_BROWSER_HOME_URL,
   getSameSpaceBrowserWindowIds,
+  isSpaceBrowserWindow,
   resolveBrowserWindowId,
 } from "./browserWindows";
 
@@ -76,6 +78,47 @@ export function closeTab(tab: any, dispatch: any, openTabs: any, windowTabs: any
         if(openWindows[tab.window].type === "browser"){
           const closedWorkspace =
             openWindows[tab.window]?.workspace ?? tab.workspace;
+
+          // Canonical Space browser must survive last-tab close → replace with New Tab.
+          if (isSpaceBrowserWindow(tab.window, closedWorkspace)) {
+            log.debug("Space browser last tab closed — recreating New Tab", tab.window);
+
+            let _windowTabs = Object.assign({}, windowTabs);
+            _windowTabs[tab.window] = [];
+            dispatch(sessionActions.setWindowTabs({ data: _windowTabs }));
+
+            let _openTabs = Object.assign({}, openTabs);
+            delete _openTabs[tab.id];
+            dispatch(sessionActions.setOpenTabs({ data: _openTabs }));
+
+            dispatch(
+              windowServiceActions.openNewTab({
+                windowId: tab.window,
+                url: DEFAULT_SPACE_BROWSER_HOME_URL,
+              })
+            );
+
+            if (isElectron()) {
+              // @ts-expect-error
+              window.electronAPI.send("toMain", {
+                action: "close-tab",
+                closeTabWindowId: tab.window,
+                closeTabId: tab.id,
+                closeTabType: tab.type,
+              });
+            }
+            localStorage.removeItem("screenshot-" + tab.id);
+            if (isElectron()) {
+              try {
+                // @ts-expect-error
+                window.electronAPI?.screenshot?.delete("screenshot-" + tab.id);
+              } catch (e) {
+                log.error("Failed to delete screenshot", tab.id, e);
+              }
+            }
+            return;
+          }
+
           const remaining = (browserWindows || [])
             .map(resolveBrowserWindowId)
             .filter((id): id is string => id != null && id !== tab.window);

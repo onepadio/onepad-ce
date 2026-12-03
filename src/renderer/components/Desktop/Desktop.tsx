@@ -338,6 +338,9 @@ function Desktop(props) {
   }
 
   function openAppSwitcher(appId: string, pinned: boolean, anchorX?: number) {
+    // Browser windows belong in BrowserTabSwitcher, not AppTabSwitcher
+    if (openWindows[appId]?.type === "browser") return;
+
     clearHoverTimers();
     setShowBrowserTabSwitcher(false);
     setShowBuiltinAppsSwitcher(false);
@@ -388,6 +391,8 @@ function Desktop(props) {
   }
 
   function handleAppHoverStart(appId: string, anchorX?: number) {
+    if (openWindows[appId]?.type === "browser") return;
+
     cancelHoverClose();
     if (hoverOpenTimerRef.current) {
       clearTimeout(hoverOpenTimerRef.current);
@@ -427,7 +432,7 @@ function Desktop(props) {
     clearHoverTimers();
     setShowBrowserTabSwitcher(false);
     const app = openWindows[appId];
-    if (!app) return;
+    if (!app || app.type === "browser") return;
 
     if (is3dDesktop) {
       setIsLaunchpadOverlayOpen(false);
